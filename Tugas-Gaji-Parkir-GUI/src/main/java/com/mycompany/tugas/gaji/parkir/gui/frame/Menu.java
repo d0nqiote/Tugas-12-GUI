@@ -2,7 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package com.mycompany.tugas.gaji.parkir.gui;
+package com.mycompany.tugas.gaji.parkir.gui.frame;
+
+import com.mycompany.tugas.gaji.parkir.gui.database.Database;
+import com.mycompany.tugas.gaji.parkir.gui.model.*;
 
 /**
  *
@@ -15,8 +18,42 @@ public class Menu extends javax.swing.JFrame {
     /**
      * Creates new form Menu
      */
+    private final QueuePegawai dataPegawai = new QueuePegawai();
+    private final QueueKendaraan dataKendaraan = new QueueKendaraan();
+
     public Menu() {
         initComponents();
+        aturMenu();
+    }
+
+    //PENGATURAN AWAL (di luar Generated Code, aman dari Form Editor)
+    private void aturMenu(){
+        keluarButton.addActionListener(e -> keluar());
+        setLocationRelativeTo(null);
+        outputInfo();
+
+        if(!Database.siapkan()){
+            javax.swing.SwingUtilities.invokeLater(() -> javax.swing.JOptionPane.showMessageDialog(this,
+                "Database MySQL tidak terhubung (cek Laragon sudah Start All).\n" + Database.getPesanError()
+                + "\n\nProgram tetap berjalan, tetapi data tidak dicatat ke database.",
+                "Database", javax.swing.JOptionPane.WARNING_MESSAGE));
+        }
+    }
+
+    //OUTPUT : jumlah data di setiap queue
+    private void outputInfo(){
+        pegawaiLabel.setText("" + dataPegawai.getJumlah());
+        kendaraanLabel.setText("" + dataKendaraan.getJumlah());
+    }
+    //dipanggil lagi saat FrameGaji / FrameParkir ditutup (jendela itu memanggil setVisible(true) milik Menu)
+    @Override
+    public void setVisible(boolean tampil){
+        super.setVisible(tampil);
+        outputInfo();
+    }
+    private void keluar(){
+        dispose();
+        System.exit(0);
     }
 
     /**
@@ -142,11 +179,11 @@ public class Menu extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void parkirButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_parkirButtonActionPerformed
-        // TODO add your handling code here:
+        new FrameParkir(this, dataKendaraan).setVisible(true);
     }//GEN-LAST:event_parkirButtonActionPerformed
 
     private void gajiButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_gajiButtonActionPerformed
-        // TODO add your handling code here:
+        new FrameGaji(this, dataPegawai).setVisible(true);
     }//GEN-LAST:event_gajiButtonActionPerformed
 
     /**

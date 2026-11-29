@@ -1,11 +1,12 @@
-package com.mycompany.tugas.gaji.parkir.gui;
+package com.mycompany.tugas.gaji.parkir.gui.frame;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 
-import com.mycompany.tugas.gaji.parkir.gui.*;
+import com.mycompany.tugas.gaji.parkir.gui.database.Database;
+import com.mycompany.tugas.gaji.parkir.gui.model.*;
 
 /**
  *
@@ -18,8 +19,189 @@ public class FormKendaraan extends javax.swing.JFrame {
     /**
      * Creates new form Menu
      */
+    private FrameParkir jendelaInduk;
+
     public FormKendaraan() {
+        this(null);
+    }
+
+    //jendelaInduk diisi FrameParkir (this). Kosong = form dibuka sendiri (preview NetBeans)
+    public FormKendaraan(FrameParkir jendelaInduk) {
+        this.jendelaInduk = jendelaInduk;
         initComponents();
+        aturForm();
+    }
+
+    //PENGATURAN AWAL (di luar Generated Code, aman dari Form Editor)
+    private void aturForm(){
+        javax.swing.ButtonGroup grupJK = new javax.swing.ButtonGroup();
+
+        buttonGroup1.add(umumTanpaIdentitasRadioButton);
+        buttonGroup1.add(umumDenganIdentitasRadioButton);
+        buttonGroup1.add(pegawaiRadioButton);
+        umumTanpaIdentitasRadioButton.setSelected(true);
+        grupJK.add(perempuanRadioButton);
+        grupJK.add(lakiRadioButton);
+        perempuanRadioButton.setSelected(true);
+
+        aturSpinner(jamMasukSpinner, 23);
+        aturSpinner(menitMasukSpinner, 59);
+        aturSpinner(detikMasukSpinner, 59);
+        aturSpinner(jamKeluarSpinner, 23);
+        aturSpinner(menitKeluarSpinner, 59);
+        aturSpinner(detikKeluarSpinner, 59);
+
+        umumTanpaIdentitasRadioButton.addActionListener(e -> aturPemilik());
+        umumDenganIdentitasRadioButton.addActionListener(e -> aturPemilik());
+        pegawaiRadioButton.addActionListener(e -> aturPemilik());
+        jenisKendaraanField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e){ perbaruiInfoTarif(); }
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e){ perbaruiInfoTarif(); }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e){ perbaruiInfoTarif(); }
+        });
+        simpanButton.addActionListener(e -> simpan());
+        batalButton.addActionListener(e -> dispose());
+        getRootPane().setDefaultButton(simpanButton);
+        aturPemilik();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        if(jendelaInduk != null){
+            jendelaInduk.setEnabled(false);   //jendela induk dimatikan selama form terbuka
+            addWindowListener(new java.awt.event.WindowAdapter(){
+                @Override
+                public void windowClosed(java.awt.event.WindowEvent e){
+                    jendelaInduk.setEnabled(true);
+                    jendelaInduk.toFront();
+                }
+            });
+        }
+        pack();
+        setLocationRelativeTo(jendelaInduk);
+    }
+
+    //INPUT
+    private static void aturSpinner(javax.swing.JSpinner s, int maks){
+        s.setModel(new javax.swing.SpinnerNumberModel(0, 0, maks, 1));
+        s.setEditor(new javax.swing.JSpinner.NumberEditor(s, "00"));
+    }
+    //jenis : 1 = Mobil, 2 = Truk, 3 = Motor, 0 = tidak dikenal
+    private int inputJenis(){
+        return Kendaraan.bacaKodeJenis(jenisKendaraanField.getText().trim());
+    }
+    //pemilik : 1 = umum tanpa identitas, 2 = umum dengan identitas, 3 = pegawai
+    private int inputTipePemilik(){
+        int tipe = 1;
+
+        if(umumDenganIdentitasRadioButton.isSelected()){
+            tipe = 2;
+        } else if(pegawaiRadioButton.isSelected()){
+            tipe = 3;
+        }
+        return tipe;
+    }
+    private char inputJenisKelamin(){
+        char jk = 'P';
+
+        if(lakiRadioButton.isSelected()){
+            jk = 'L';
+        }
+        return jk;
+    }
+    private int inputGolongan(){
+        return Integer.parseInt((String) golonganComboBox.getSelectedItem());
+    }
+    private Waktu inputWaktu(javax.swing.JSpinner jam, javax.swing.JSpinner menit, javax.swing.JSpinner detik){
+        return new Waktu((Integer) jam.getValue(), (Integer) menit.getValue(), (Integer) detik.getValue());
+    }
+
+    //OUTPUT : kolom identitas hanya aktif sesuai tipe pemilik
+    private void aturPemilik(){
+        int tipe = inputTipePemilik();
+
+        namaField.setEnabled(tipe >= 2);
+        alamatField.setEnabled(tipe >= 2);
+        perempuanRadioButton.setEnabled(tipe >= 2);
+        lakiRadioButton.setEnabled(tipe >= 2);
+        nipField.setEnabled(tipe == 3);
+        golonganComboBox.setEnabled(tipe == 3);
+        perbaruiInfoTarif();
+    }
+    //OUTPUT : info tarif sesuai jenis (polimorfisme) dan tipe pemilik
+    private void perbaruiInfoTarif(){
+        int jenis = inputJenis();
+        String teks = "Isi jenis dengan Mobil, Truk, atau Motor";
+
+        if(jenis != 0){
+            Kendaraan contoh = Kendaraan.buatKendaraan(jenis);
+
+            teks = "Umum Rp " + Waktu.formatRupiah(contoh.tarifPerJam()) + "/jam";
+            if(inputTipePemilik() == 3){
+                if(contoh.tarifHarianPegawai() > 0){
+                    teks = "Pegawai Rp " + Waktu.formatRupiah(contoh.tarifHarianPegawai()) + "/hari";
+                } else {
+                    teks += " (" + contoh.getJenis() + " pegawai ikut tarif umum)";
+                }
+            }
+        }
+        jLabel8.setText(teks);
+    }
+
+    //PROSES
+    //membuat pemilik sesuai tipe (null = umum tanpa identitas)
+    private Person buatPemilik(int tipe){
+        Person pemilik = null;
+        String nama = namaField.getText().trim();
+        String alamat = alamatField.getText().trim();
+
+        if(tipe == 2){
+            pemilik = new Person(nama, alamat, inputJenisKelamin());
+        } else if(tipe == 3){
+            pemilik = new Pegawai(nipField.getText().trim(), nama, alamat, inputJenisKelamin(), inputGolongan());
+        }
+        return pemilik;
+    }
+    //cek semua isian sesuai tipe pemilik, hasil : pesan kesalahan ("" jika valid)
+    private String cekIsian(int tipe){
+        String pesan = "";
+
+        if(inputJenis() == 0){
+            pesan = "Jenis kendaraan harus Mobil, Truk, atau Motor!";
+        }
+        if(pesan.isEmpty()){
+            pesan = Kendaraan.cekPlat(platNomorField.getText().trim().toUpperCase());
+        }
+        if(pesan.isEmpty() && tipe == 3){
+            pesan = Pegawai.cekNIP(nipField.getText().trim());
+        }
+        if(pesan.isEmpty() && tipe >= 2){
+            pesan = Person.cekNama(namaField.getText().trim());
+        }
+        if(pesan.isEmpty() && tipe >= 2){
+            pesan = Person.cekAlamat(alamatField.getText().trim());
+        }
+        return pesan;
+    }
+    //jika valid kirim Kendaraan ke jendela induk lalu tutup form
+    private void simpan(){
+        int tipe = inputTipePemilik();
+        String pesan = cekIsian(tipe);
+
+        if(pesan.isEmpty()){
+            Kendaraan K = Kendaraan.buatKendaraan(inputJenis());
+
+            K.setKendaraan(platNomorField.getText().trim().toUpperCase(), buatPemilik(tipe));
+            K.setJamMasuk(inputWaktu(jamMasukSpinner, menitMasukSpinner, detikMasukSpinner));
+            K.setJamKeluar(inputWaktu(jamKeluarSpinner, menitKeluarSpinner, detikKeluarSpinner));
+            if(jendelaInduk != null){
+                jendelaInduk.terimaKendaraan(K);
+            }
+            dispose();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, pesan, "Input tidak valid", javax.swing.JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     /**
@@ -70,7 +252,7 @@ public class FormKendaraan extends javax.swing.JFrame {
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(0, 51, 51));
 
         jPanel1.setBackground(new java.awt.Color(31, 78, 121));

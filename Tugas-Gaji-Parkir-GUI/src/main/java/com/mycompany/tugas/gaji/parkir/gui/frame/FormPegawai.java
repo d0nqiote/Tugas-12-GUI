@@ -2,7 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package com.mycompany.tugas.gaji.parkir.gui;
+package com.mycompany.tugas.gaji.parkir.gui.frame;
+
+import com.mycompany.tugas.gaji.parkir.gui.database.Database;
+import com.mycompany.tugas.gaji.parkir.gui.model.*;
 
 /**
  *
@@ -15,8 +18,109 @@ public class FormPegawai extends javax.swing.JFrame {
     /**
      * Creates new form Menu
      */
+    private FrameGaji jendelaInduk;
+
     public FormPegawai() {
+        this(null);
+    }
+
+    //jendelaInduk diisi FrameGaji (this). Kosong = form dibuka sendiri (preview NetBeans)
+    public FormPegawai(FrameGaji jendelaInduk) {
+        this.jendelaInduk = jendelaInduk;
         initComponents();
+        aturForm();
+    }
+
+    //PENGATURAN AWAL (di luar Generated Code, aman dari Form Editor)
+    private void aturForm(){
+        javax.swing.ButtonGroup grupJK = new javax.swing.ButtonGroup();
+
+        grupJK.add(perempuanRadioButton);
+        grupJK.add(lakiRadioButton);
+        perempuanRadioButton.setSelected(true);
+
+        aturSpinner(jamDatangSpinner, 23);
+        aturSpinner(menitDatangSpinner, 59);
+        aturSpinner(detikDatangSpinner, 59);
+        aturSpinner(jamPulangSpinner, 23);
+        aturSpinner(menitPulangSpinner, 59);
+        aturSpinner(detikPulangSpinner, 59);
+
+        golonganComboBox.addActionListener(e -> outputInfoGol());
+        simpanButton.addActionListener(e -> simpan());
+        batalButton.addActionListener(e -> dispose());
+        getRootPane().setDefaultButton(simpanButton);
+        outputInfoGol();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        if(jendelaInduk != null){
+            jendelaInduk.setEnabled(false);   //jendela induk dimatikan selama form terbuka
+            addWindowListener(new java.awt.event.WindowAdapter(){
+                @Override
+                public void windowClosed(java.awt.event.WindowEvent e){
+                    jendelaInduk.setEnabled(true);
+                    jendelaInduk.toFront();
+                }
+            });
+        }
+        pack();
+        setLocationRelativeTo(jendelaInduk);
+    }
+
+    //INPUT
+    private static void aturSpinner(javax.swing.JSpinner s, int maks){
+        s.setModel(new javax.swing.SpinnerNumberModel(0, 0, maks, 1));
+        s.setEditor(new javax.swing.JSpinner.NumberEditor(s, "00"));
+    }
+    private char inputJenisKelamin(){
+        char jk = 'P';
+
+        if(lakiRadioButton.isSelected()){
+            jk = 'L';
+        }
+        return jk;
+    }
+    private int inputGolongan(){
+        return Integer.parseInt((String) golonganComboBox.getSelectedItem());
+    }
+    private Waktu inputWaktu(javax.swing.JSpinner jam, javax.swing.JSpinner menit, javax.swing.JSpinner detik){
+        return new Waktu((Integer) jam.getValue(), (Integer) menit.getValue(), (Integer) detik.getValue());
+    }
+
+    //OUTPUT : gaji pokok dan tarif lembur sesuai golongan
+    private void outputInfoGol(){
+        Pegawai contoh = new Pegawai("", "", "", 'P', inputGolongan());
+
+        jLabel8.setText("Gaji pokok Rp " + Waktu.formatRupiah(contoh.hitungGajiPokok())
+            + "  |  lembur Rp " + Waktu.formatRupiah(contoh.hitungTarifLembur()) + "/jam");
+    }
+
+    //PROSES : cek semua isian, jika valid kirim Pegawai ke jendela induk lalu tutup form
+    private void simpan(){
+        String NIP = nipField.getText().trim();
+        String nama = namaField.getText().trim();
+        String alamat = alamatField.getText().trim();
+        String pesan = Pegawai.cekNIP(NIP);
+
+        if(pesan.isEmpty()){
+            pesan = Person.cekNama(nama);
+        }
+        if(pesan.isEmpty()){
+            pesan = Person.cekAlamat(alamat);
+        }
+
+        if(pesan.isEmpty()){
+            Pegawai p = new Pegawai(NIP, nama, alamat, inputJenisKelamin(), inputGolongan(),
+                inputWaktu(jamDatangSpinner, menitDatangSpinner, detikDatangSpinner),
+                inputWaktu(jamPulangSpinner, menitPulangSpinner, detikPulangSpinner));
+
+            if(jendelaInduk != null){
+                jendelaInduk.terimaPegawai(p);
+            }
+            dispose();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, pesan, "Input tidak valid", javax.swing.JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     /**
@@ -58,7 +162,7 @@ public class FormPegawai extends javax.swing.JFrame {
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(0, 51, 51));
 
         jPanel1.setBackground(new java.awt.Color(31, 78, 121));
