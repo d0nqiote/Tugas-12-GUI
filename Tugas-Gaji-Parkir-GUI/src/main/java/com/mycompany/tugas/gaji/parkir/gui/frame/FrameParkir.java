@@ -162,7 +162,6 @@ public class FrameParkir extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Parkir Kendaraan");
-        setPreferredSize(new java.awt.Dimension(1100, 720));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosed(java.awt.event.WindowEvent evt) {
                 formWindowClosed(evt);
@@ -184,7 +183,6 @@ public class FrameParkir extends javax.swing.JFrame {
         headerPanel.add(subLabel);
 
         getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
-
 
         tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
@@ -298,7 +296,7 @@ public class FrameParkir extends javax.swing.JFrame {
         rekapPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 12));
         rekapPanel.setLayout(new java.awt.GridLayout(1, 2, 10, 0));
 
-        rekapJenisPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Rekap per Jenis Kendaraan")); // NOI18N
+        rekapJenisPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Rekap per Jenis Kendaraan"));
         rekapJenisPanel.setLayout(new java.awt.BorderLayout());
 
         areaJenis.setEditable(false);
@@ -309,7 +307,7 @@ public class FrameParkir extends javax.swing.JFrame {
 
         rekapPanel.add(rekapJenisPanel);
 
-        rekapStatusPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Rekap per Status Pemilik")); // NOI18N
+        rekapStatusPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Rekap per Status Pemilik"));
         rekapStatusPanel.setLayout(new java.awt.BorderLayout());
 
         areaStatus.setEditable(false);

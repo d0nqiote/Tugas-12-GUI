@@ -2,8 +2,8 @@ package com.mycompany.tugas.gaji.parkir.gui.model;
 
 public class Pegawai extends Person{
     public static final String[] KOLOM = {"No", "NIP", "Nama", "Alamat", "JK", "Gol", "Datang", "Pulang",
-        "Lama", "Lembur", "Gaji Pokok", "Gaji OT", "Total Gaji", "Status"};
-    public static final int[] LEBAR = {40, 90, 130, 130, 35, 40, 75, 75, 75, 75, 95, 90, 100, 100};
+        "Lama", "Lembur", "Gaji Pokok", "Gaji Lembur", "Total Gaji", "Status"};
+    public static final int[] LEBAR = {40, 90, 130, 130, 35, 40, 75, 75, 75, 75, 95, 100, 100, 100};
     public static final int KOLOM_STATUS = 13;
 
     //ATRIBUT

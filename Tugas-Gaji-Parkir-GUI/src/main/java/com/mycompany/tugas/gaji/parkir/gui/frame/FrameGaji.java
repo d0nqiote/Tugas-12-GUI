@@ -172,7 +172,6 @@ public class FrameGaji extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Penggajian Pegawai");
-        setPreferredSize(new java.awt.Dimension(1260, 640));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosed(java.awt.event.WindowEvent evt) {
                 formWindowClosed(evt);
@@ -194,7 +193,6 @@ public class FrameGaji extends javax.swing.JFrame {
         headerPanel.add(subLabel);
 
         getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
-
 
         tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
