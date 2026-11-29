@@ -1,3 +1,16 @@
-D:\Semester 3\PBO\Kelas\Tugas\Coding\Tugas 12 GUI\Tugas-Gaji-Parkir-GUI\src\main\java\com\mycompany\tugas\gaji\parkir\gui\FormPegawai.java
-D:\Semester 3\PBO\Kelas\Tugas\Coding\Tugas 12 GUI\Tugas-Gaji-Parkir-GUI\src\main\java\com\mycompany\tugas\gaji\parkir\gui\Menu.java
-D:\Semester 3\PBO\Kelas\Tugas\Coding\Tugas 12 GUI\Tugas-Gaji-Parkir-GUI\src\main\java\com\mycompany\tugas\gaji\parkir\gui\TugasGajiParkirGUI.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/database/Database.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/frame/FormKendaraan.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/frame/FormPegawai.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/frame/FrameGaji.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/frame/FrameParkir.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/frame/FrameRiwayat.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/frame/Menu.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Kendaraan.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Mobil.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Motor.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Pegawai.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Person.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/QueueKendaraan.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/QueuePegawai.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Truk.java
+/Users/nao/Documents/unpad/SEMESTER 3/SEMESTER 3 VSCODE/Tugas PBO Pak Akmal/Pertemuan 12/Tugas-12-GUI/Tugas-Gaji-Parkir-GUI/src/main/java/com/mycompany/tugas/gaji/parkir/gui/model/Waktu.java

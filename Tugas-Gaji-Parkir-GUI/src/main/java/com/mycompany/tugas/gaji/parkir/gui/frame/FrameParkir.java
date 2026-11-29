@@ -2,134 +2,66 @@ package com.mycompany.tugas.gaji.parkir.gui.frame;
 
 import com.mycompany.tugas.gaji.parkir.gui.database.Database;
 import com.mycompany.tugas.gaji.parkir.gui.model.*;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
 
-//JFRAME PARKIR : tabel antrian + laporan + rekap + tombol operasi queue (semua komponen dibuat di dalam JFrame ini)
-public class FrameParkir extends JFrame {
-    //WARNA DAN FONT (sama dengan Menu dan form)
-    private static final Color BIRU = new Color(31, 78, 121);
-    private static final Color HIJAU = new Color(0, 102, 0);
-    private static final Color MERAH = new Color(153, 0, 0);
-    private static final Color ORANYE = new Color(230, 108, 0);
-    private static final Color ABU = new Color(96, 125, 139);
-    private static final Color LATAR = new Color(245, 247, 250);
-    private static final Color BARIS_FRONT = new Color(220, 242, 222);
-    private static final Color BARIS_REAR = new Color(221, 235, 250);
-    private static final Font BIASA = new Font("Segoe UI", Font.PLAIN, 13);
-    private static final Font TEBAL = new Font("Segoe UI", Font.BOLD, 13);
-    private static final Font MONO = new Font("Monospaced", Font.PLAIN, 13);
-    private static final String[] JUDUL_KARTU = {"Jumlah kendaraan", "Total pendapatan", "Rata-rata biaya", "Biaya tertinggi", "Biaya terendah"};
+//JFRAME PARKIR : tabel antrian kendaraan + laporan + rekap + tombol operasi queue
+//Tampilan dibuat dengan GUI Builder NetBeans (drag & drop), lihat FrameParkir.form
+public class FrameParkir extends javax.swing.JFrame {
+    //WARNA DAN FONT untuk tabel (header + renderer tidak bisa diatur di Properties, jadi diatur di aturTabel)
+    private static final java.awt.Color BIRU = new java.awt.Color(31, 78, 121);
+    private static final java.awt.Color MERAH = new java.awt.Color(153, 0, 0);
+    private static final java.awt.Color BARIS_FRONT = new java.awt.Color(220, 242, 222);
+    private static final java.awt.Color BARIS_REAR = new java.awt.Color(221, 235, 250);
+    private static final java.awt.Font TEBAL = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13);
 
     //ATRIBUT
+    private final Menu induk;
     private final QueueKendaraan antrian;
-    private final DefaultTableModel model = new DefaultTableModel(Kendaraan.KOLOM, 0){
+    private final javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(Kendaraan.KOLOM, 0){
         @Override
         public boolean isCellEditable(int baris, int kolom){
             return false;
         }
     };
-    private final JTable tabel;
-    private final JLabel[] nilaiKartu = new JLabel[5];
-    private final JTextArea areaJenis = new JTextArea(3, 28);
-    private final JTextArea areaStatus = new JTextArea(3, 28);
+    private javax.swing.JLabel[] nilaiKartu;
 
     //CONSTRUCTOR
     public FrameParkir(Menu induk, QueueKendaraan antrian) {
-        super("Parkir Kendaraan");
+        this.induk = induk;
         this.antrian = antrian;
-        this.tabel = this.buatTabel(model, Kendaraan.LEBAR, -1);
+        initComponents();
+        aturFrame();
+    }
 
-        setLayout(new BorderLayout());
-        add(this.buatHeader("Parkir Kendaraan", "Queue (FIFO) : masuk di belakang, keluar dari depan"), BorderLayout.NORTH);
-        add(new JScrollPane(tabel), BorderLayout.CENTER);
-        add(this.buatBawah(), BorderLayout.SOUTH);
-        //Menu disembunyikan selama jendela ini terbuka, tampil lagi saat ditutup
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    //PENGATURAN AWAL (di luar Generated Code, aman dari Form Editor)
+    private void aturFrame(){
+        nilaiKartu = new javax.swing.JLabel[]{jumlahLabel, totalLabel, rataLabel, tertinggiLabel, terendahLabel};
+        aturTabel(Kendaraan.LEBAR, -1);
+        //Menu disembunyikan selama jendela ini terbuka, tampil lagi saat ditutup (formWindowClosed)
         induk.setVisible(false);
-        addWindowListener(new WindowAdapter(){
-            @Override
-            public void windowClosed(WindowEvent e){
-                induk.setVisible(true);
-                induk.toFront();
-            }
-        });
-        setSize(1100, 720);
         setLocationRelativeTo(null);
-        this.outputDalam();
+        outputDalam();
     }
 
-    //MEMBANGUN KOMPONEN
-
-    private JButton buatTombol(String teks, Color warna, int lebar){
-        JButton b = new JButton(teks);
-
-        b.setBackground(warna);
-        b.setForeground(Color.WHITE);
-        b.setFont(TEBAL);
-        b.setOpaque(true);
-        b.setBorderPainted(false);
-        b.setFocusPainted(false);
-        b.setPreferredSize(new Dimension(lebar, 36));
-        return b;
-    }
-    private JPanel buatHeader(String judul, String sub){
-        JPanel p = new JPanel(new GridLayout(2, 1));
-        JLabel lblJudul = new JLabel(judul);
-        JLabel lblSub = new JLabel(sub);
-
-        lblJudul.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        lblJudul.setForeground(Color.WHITE);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        lblSub.setForeground(new Color(229, 229, 229));
-        p.setBackground(BIRU);
-        p.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
-        p.add(lblJudul);
-        p.add(lblSub);
-        return p;
-    }
-    //tabel : baris pertama hijau (FRONT), baris terakhir biru (REAR), teks PERINGATAN merah
-    private JTable buatTabel(DefaultTableModel model, int[] lebar, int kolomStatus){
-        JTable t = new JTable(model);
-
-        t.setFont(BIASA);
-        t.setRowHeight(26);
-        t.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        t.getTableHeader().setFont(TEBAL);
-        t.getTableHeader().setBackground(BIRU);
-        t.getTableHeader().setForeground(Color.WHITE);
-        t.getTableHeader().setReorderingAllowed(false);
-        t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){
+    //tabel hasil drag & drop diberi model, lebar kolom, warna header, dan renderer
+    //baris pertama hijau (FRONT), baris terakhir biru (REAR), teks PERINGATAN merah
+    private void aturTabel(int[] lebar, int kolomStatus){
+        tabel.setModel(model);
+        tabel.getTableHeader().setFont(TEBAL);
+        tabel.getTableHeader().setBackground(BIRU);
+        tabel.getTableHeader().setForeground(java.awt.Color.WHITE);
+        tabel.getTableHeader().setReorderingAllowed(false);
+        tabel.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer(){
             @Override
-            public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
-                                                           boolean fokus, int baris, int kolom){
-                Component c = super.getTableCellRendererComponent(tabel, nilai, dipilih, fokus, baris, kolom);
+            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable t, Object nilai, boolean dipilih,
+                                                                    boolean fokus, int baris, int kolom){
+                java.awt.Component c = super.getTableCellRendererComponent(t, nilai, dipilih, fokus, baris, kolom);
 
                 if(!dipilih){
-                    c.setForeground(Color.BLACK);
-                    c.setBackground(Color.WHITE);
+                    c.setForeground(java.awt.Color.BLACK);
+                    c.setBackground(java.awt.Color.WHITE);
                     if(baris == 0){
                         c.setBackground(BARIS_FRONT);
-                    } else if(baris == tabel.getRowCount() - 1){
+                    } else if(baris == t.getRowCount() - 1){
                         c.setBackground(BARIS_REAR);
                     }
                     if(kolom == kolomStatus && "PERINGATAN".equals(nilai)){
@@ -140,167 +72,385 @@ public class FrameParkir extends JFrame {
             }
         });
         for(int i = 0; i < lebar.length; i++){
-            t.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+            tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
         }
-        return t;
-    }
-
-    private JPanel buatLegenda(){
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        JLabel front = new JLabel("  FRONT (keluar duluan)  ");
-        JLabel rear = new JLabel("  REAR (masuk terakhir)  ");
-
-        front.setOpaque(true);
-        front.setBackground(BARIS_FRONT);
-        front.setFont(BIASA);
-        rear.setOpaque(true);
-        rear.setBackground(BARIS_REAR);
-        rear.setFont(BIASA);
-        p.setBackground(LATAR);
-        p.add(front);
-        p.add(rear);
-        return p;
-    }
-    //kartu laporan : judul kecil + nilai (JLabel nilai disimpan agar bisa diisi ulang)
-    private JPanel buatKartu(String judul, JLabel nilai){
-        JPanel p = new JPanel(new GridLayout(2, 1));
-        JLabel lblJudul = new JLabel(judul);
-
-        lblJudul.setFont(BIASA);
-        lblJudul.setForeground(new Color(69, 90, 100));
-        nilai.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        p.setBackground(Color.WHITE);
-        p.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(207, 216, 220)),
-            BorderFactory.createEmptyBorder(8, 12, 8, 12)));
-        p.add(lblJudul);
-        p.add(nilai);
-        return p;
-    }
-    private JPanel buatPanelKartu(JLabel[] nilai, String[] judul){
-        JPanel p = new JPanel(new GridLayout(1, 5, 10, 0));
-
-        for(int i = 0; i < nilai.length; i++){
-            nilai[i] = new JLabel("-");
-            p.add(this.buatKartu(judul[i], nilai[i]));
-        }
-        p.setBackground(LATAR);
-        p.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-        return p;
-    }
-
-    private JPanel buatRekap(){
-        JPanel rekap = new JPanel(new GridLayout(1, 2, 10, 0));
-        JPanel pJenis = new JPanel(new BorderLayout());
-        JPanel pStatus = new JPanel(new BorderLayout());
-
-        areaJenis.setFont(MONO);
-        areaJenis.setEditable(false);
-        areaStatus.setFont(MONO);
-        areaStatus.setEditable(false);
-        pJenis.setBorder(BorderFactory.createTitledBorder("Rekap per Jenis Kendaraan"));
-        pJenis.add(areaJenis, BorderLayout.CENTER);
-        pStatus.setBorder(BorderFactory.createTitledBorder("Rekap per Status Pemilik"));
-        pStatus.add(areaStatus, BorderLayout.CENTER);
-        rekap.setBackground(LATAR);
-        rekap.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-        rekap.add(pJenis);
-        rekap.add(pStatus);
-        return rekap;
-    }
-    private JPanel buatBawah(){
-        JPanel bawah = new JPanel();
-        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        JButton btnTambah = this.buatTombol("Tambah (Enqueue)", HIJAU, 200);
-        JButton btnPeek = this.buatTombol("Lihat Depan (Peek)", BIRU, 200);
-        JButton btnHapus = this.buatTombol("Hapus Depan (Dequeue)", MERAH, 200);
-        JButton btnKembali = this.buatTombol("Kembali", ABU, 200);
-
-        btnTambah.addActionListener(e -> this.tambahKendaraan());
-        btnPeek.addActionListener(e -> this.peekKendaraan());
-        btnHapus.addActionListener(e -> this.dequeueKendaraan());
-        btnKembali.addActionListener(e -> this.dispose());
-
-        panelTombol.setBackground(LATAR);
-        panelTombol.add(btnTambah);
-        panelTombol.add(btnPeek);
-        panelTombol.add(btnHapus);
-        panelTombol.add(btnKembali);
-
-        bawah.setLayout(new BoxLayout(bawah, BoxLayout.Y_AXIS));
-        bawah.setBackground(LATAR);
-        bawah.add(this.buatLegenda());
-        bawah.add(this.buatPanelKartu(nilaiKartu, JUDUL_KARTU));
-        bawah.add(this.buatRekap());
-        bawah.add(panelTombol);
-        return bawah;
     }
 
     //OUTPUT DALAM CLASS : isi ulang tabel, kartu laporan, dan rekap dari queue
     private void outputDalam(){
-        Kendaraan[] daftar = this.antrian.ambilDaftar();
-        String[] laporan = this.antrian.outputLaporan();
+        Kendaraan[] daftar = antrian.ambilDaftar();
+        String[] laporan = antrian.outputLaporan();
 
-        this.model.setRowCount(0);
+        model.setRowCount(0);
         for(int i = 0; i < daftar.length; i++){
-            this.model.addRow(daftar[i].outputDalam(i + 1));
+            model.addRow(daftar[i].outputDalam(i + 1));
         }
         for(int i = 0; i < nilaiKartu.length; i++){
             nilaiKartu[i].setText(laporan[i]);
         }
-        this.areaJenis.setText(this.antrian.outputRekapJenis());
-        this.areaStatus.setText(this.antrian.outputRekapStatus());
+        areaJenis.setText(antrian.outputRekapJenis());
+        areaStatus.setText(antrian.outputRekapStatus());
     }
 
     //OUTPUT LUAR CLASS (pesan)
     private void outputPesanInfo(String judul, String pesan){
-        JOptionPane.showMessageDialog(this, pesan, judul, JOptionPane.INFORMATION_MESSAGE);
+        javax.swing.JOptionPane.showMessageDialog(this, pesan, judul, javax.swing.JOptionPane.INFORMATION_MESSAGE);
     }
     private void outputPesanDatabase(String pesan){
-        JOptionPane.showMessageDialog(this, "Gagal mencatat ke database (data di antrian tetap diproses):\n" + pesan,
-            "Database", JOptionPane.WARNING_MESSAGE);
+        javax.swing.JOptionPane.showMessageDialog(this, "Gagal mencatat ke database (data di antrian tetap diproses):\n" + pesan,
+            "Database", javax.swing.JOptionPane.WARNING_MESSAGE);
     }
     private void outputPeekKendaraan(Kendaraan K){
         if(K == null){
-            this.outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
+            outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
         } else {
-            this.outputPesanInfo("Data Paling Depan (Front)", K.outputDetail());
+            outputPesanInfo("Data Paling Depan (Front)", K.outputDetail());
         }
     }
     private void outputDequeueKendaraan(Kendaraan K){
         if(K == null){
-            this.outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
+            outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
         } else {
-            this.outputPesanInfo("Dequeue Berhasil", "Data kendaraan " + K.getPlat() + " berhasil dihapus.");
+            outputPesanInfo("Dequeue Berhasil", "Data kendaraan " + K.getPlat() + " berhasil dihapus.");
         }
     }
 
-    //PROSES + OUTPUT DIPISAH (proses di Queue, output di method output di atas)
-    private void tambahKendaraan(){
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        headerPanel = new javax.swing.JPanel();
+        judulLabel = new javax.swing.JLabel();
+        subLabel = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabel = new javax.swing.JTable();
+        bawahPanel = new javax.swing.JPanel();
+        legendaPanel = new javax.swing.JPanel();
+        frontLabel = new javax.swing.JLabel();
+        rearLabel = new javax.swing.JLabel();
+        kartuPanel = new javax.swing.JPanel();
+        kartu1Panel = new javax.swing.JPanel();
+        judulKartu1Label = new javax.swing.JLabel();
+        jumlahLabel = new javax.swing.JLabel();
+        kartu2Panel = new javax.swing.JPanel();
+        judulKartu2Label = new javax.swing.JLabel();
+        totalLabel = new javax.swing.JLabel();
+        kartu3Panel = new javax.swing.JPanel();
+        judulKartu3Label = new javax.swing.JLabel();
+        rataLabel = new javax.swing.JLabel();
+        kartu4Panel = new javax.swing.JPanel();
+        judulKartu4Label = new javax.swing.JLabel();
+        tertinggiLabel = new javax.swing.JLabel();
+        kartu5Panel = new javax.swing.JPanel();
+        judulKartu5Label = new javax.swing.JLabel();
+        terendahLabel = new javax.swing.JLabel();
+        rekapPanel = new javax.swing.JPanel();
+        rekapJenisPanel = new javax.swing.JPanel();
+        areaJenis = new javax.swing.JTextArea();
+        rekapStatusPanel = new javax.swing.JPanel();
+        areaStatus = new javax.swing.JTextArea();
+        tombolPanel = new javax.swing.JPanel();
+        tambahButton = new javax.swing.JButton();
+        peekButton = new javax.swing.JButton();
+        hapusButton = new javax.swing.JButton();
+        kembaliButton = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Parkir Kendaraan");
+        setPreferredSize(new java.awt.Dimension(1100, 720));
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosed(java.awt.event.WindowEvent evt) {
+                formWindowClosed(evt);
+            }
+        });
+
+        headerPanel.setBackground(new java.awt.Color(31, 78, 121));
+        headerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 20, 14, 20));
+        headerPanel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        judulLabel.setForeground(new java.awt.Color(255, 255, 255));
+        judulLabel.setText("Parkir Kendaraan");
+        headerPanel.add(judulLabel);
+
+        subLabel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        subLabel.setForeground(new java.awt.Color(229, 229, 229));
+        subLabel.setText("Queue (FIFO) : masuk di belakang, keluar dari depan");
+        headerPanel.add(subLabel);
+
+        getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
+
+
+        tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        tabel.setRowHeight(26);
+        jScrollPane1.setViewportView(tabel);
+
+        getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        bawahPanel.setBackground(new java.awt.Color(245, 247, 250));
+        bawahPanel.setLayout(new javax.swing.BoxLayout(bawahPanel, javax.swing.BoxLayout.Y_AXIS));
+
+        legendaPanel.setBackground(new java.awt.Color(245, 247, 250));
+        legendaPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 4));
+
+        frontLabel.setBackground(new java.awt.Color(220, 242, 222));
+        frontLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        frontLabel.setText("  FRONT (keluar duluan)  ");
+        frontLabel.setOpaque(true);
+        legendaPanel.add(frontLabel);
+
+        rearLabel.setBackground(new java.awt.Color(221, 235, 250));
+        rearLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        rearLabel.setText("  REAR (masuk terakhir)  ");
+        rearLabel.setOpaque(true);
+        legendaPanel.add(rearLabel);
+
+        bawahPanel.add(legendaPanel);
+
+        kartuPanel.setBackground(new java.awt.Color(245, 247, 250));
+        kartuPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 12));
+        kartuPanel.setLayout(new java.awt.GridLayout(1, 5, 10, 0));
+
+        kartu1Panel.setBackground(new java.awt.Color(255, 255, 255));
+        kartu1Panel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(207, 216, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        kartu1Panel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulKartu1Label.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        judulKartu1Label.setForeground(new java.awt.Color(69, 90, 100));
+        judulKartu1Label.setText("Jumlah kendaraan");
+        kartu1Panel.add(judulKartu1Label);
+
+        jumlahLabel.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
+        jumlahLabel.setText("-");
+        kartu1Panel.add(jumlahLabel);
+
+        kartuPanel.add(kartu1Panel);
+
+        kartu2Panel.setBackground(new java.awt.Color(255, 255, 255));
+        kartu2Panel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(207, 216, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        kartu2Panel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulKartu2Label.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        judulKartu2Label.setForeground(new java.awt.Color(69, 90, 100));
+        judulKartu2Label.setText("Total pendapatan");
+        kartu2Panel.add(judulKartu2Label);
+
+        totalLabel.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
+        totalLabel.setText("-");
+        kartu2Panel.add(totalLabel);
+
+        kartuPanel.add(kartu2Panel);
+
+        kartu3Panel.setBackground(new java.awt.Color(255, 255, 255));
+        kartu3Panel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(207, 216, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        kartu3Panel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulKartu3Label.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        judulKartu3Label.setForeground(new java.awt.Color(69, 90, 100));
+        judulKartu3Label.setText("Rata-rata biaya");
+        kartu3Panel.add(judulKartu3Label);
+
+        rataLabel.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
+        rataLabel.setText("-");
+        kartu3Panel.add(rataLabel);
+
+        kartuPanel.add(kartu3Panel);
+
+        kartu4Panel.setBackground(new java.awt.Color(255, 255, 255));
+        kartu4Panel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(207, 216, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        kartu4Panel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulKartu4Label.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        judulKartu4Label.setForeground(new java.awt.Color(69, 90, 100));
+        judulKartu4Label.setText("Biaya tertinggi");
+        kartu4Panel.add(judulKartu4Label);
+
+        tertinggiLabel.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
+        tertinggiLabel.setText("-");
+        kartu4Panel.add(tertinggiLabel);
+
+        kartuPanel.add(kartu4Panel);
+
+        kartu5Panel.setBackground(new java.awt.Color(255, 255, 255));
+        kartu5Panel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(207, 216, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        kartu5Panel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulKartu5Label.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        judulKartu5Label.setForeground(new java.awt.Color(69, 90, 100));
+        judulKartu5Label.setText("Biaya terendah");
+        kartu5Panel.add(judulKartu5Label);
+
+        terendahLabel.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
+        terendahLabel.setText("-");
+        kartu5Panel.add(terendahLabel);
+
+        kartuPanel.add(kartu5Panel);
+
+        bawahPanel.add(kartuPanel);
+
+        rekapPanel.setBackground(new java.awt.Color(245, 247, 250));
+        rekapPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 12));
+        rekapPanel.setLayout(new java.awt.GridLayout(1, 2, 10, 0));
+
+        rekapJenisPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Rekap per Jenis Kendaraan")); // NOI18N
+        rekapJenisPanel.setLayout(new java.awt.BorderLayout());
+
+        areaJenis.setEditable(false);
+        areaJenis.setColumns(28);
+        areaJenis.setFont(new java.awt.Font("Monospaced", 0, 13)); // NOI18N
+        areaJenis.setRows(3);
+        rekapJenisPanel.add(areaJenis, java.awt.BorderLayout.CENTER);
+
+        rekapPanel.add(rekapJenisPanel);
+
+        rekapStatusPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Rekap per Status Pemilik")); // NOI18N
+        rekapStatusPanel.setLayout(new java.awt.BorderLayout());
+
+        areaStatus.setEditable(false);
+        areaStatus.setColumns(28);
+        areaStatus.setFont(new java.awt.Font("Monospaced", 0, 13)); // NOI18N
+        areaStatus.setRows(3);
+        rekapStatusPanel.add(areaStatus, java.awt.BorderLayout.CENTER);
+
+        rekapPanel.add(rekapStatusPanel);
+
+        bawahPanel.add(rekapPanel);
+
+        tombolPanel.setBackground(new java.awt.Color(245, 247, 250));
+        tombolPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 10, 10));
+
+        tambahButton.setBackground(new java.awt.Color(0, 102, 0));
+        tambahButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        tambahButton.setForeground(new java.awt.Color(255, 255, 255));
+        tambahButton.setText("Tambah (Enqueue)");
+        tambahButton.setBorderPainted(false);
+        tambahButton.setFocusPainted(false);
+        tambahButton.setOpaque(true);
+        tambahButton.setPreferredSize(new java.awt.Dimension(200, 36));
+        tambahButton.addActionListener(this::tambahButtonActionPerformed);
+        tombolPanel.add(tambahButton);
+
+        peekButton.setBackground(new java.awt.Color(31, 78, 121));
+        peekButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        peekButton.setForeground(new java.awt.Color(255, 255, 255));
+        peekButton.setText("Lihat Depan (Peek)");
+        peekButton.setBorderPainted(false);
+        peekButton.setFocusPainted(false);
+        peekButton.setOpaque(true);
+        peekButton.setPreferredSize(new java.awt.Dimension(200, 36));
+        peekButton.addActionListener(this::peekButtonActionPerformed);
+        tombolPanel.add(peekButton);
+
+        hapusButton.setBackground(new java.awt.Color(153, 0, 0));
+        hapusButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        hapusButton.setForeground(new java.awt.Color(255, 255, 255));
+        hapusButton.setText("Hapus Depan (Dequeue)");
+        hapusButton.setBorderPainted(false);
+        hapusButton.setFocusPainted(false);
+        hapusButton.setOpaque(true);
+        hapusButton.setPreferredSize(new java.awt.Dimension(200, 36));
+        hapusButton.addActionListener(this::hapusButtonActionPerformed);
+        tombolPanel.add(hapusButton);
+
+        kembaliButton.setBackground(new java.awt.Color(96, 125, 139));
+        kembaliButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kembaliButton.setForeground(new java.awt.Color(255, 255, 255));
+        kembaliButton.setText("Kembali");
+        kembaliButton.setBorderPainted(false);
+        kembaliButton.setFocusPainted(false);
+        kembaliButton.setOpaque(true);
+        kembaliButton.setPreferredSize(new java.awt.Dimension(200, 36));
+        kembaliButton.addActionListener(this::kembaliButtonActionPerformed);
+        tombolPanel.add(kembaliButton);
+
+        bawahPanel.add(tombolPanel);
+
+        getContentPane().add(bawahPanel, java.awt.BorderLayout.SOUTH);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void formWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosed
+        induk.setVisible(true);
+        induk.toFront();
+    }//GEN-LAST:event_formWindowClosed
+
+    private void tambahButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tambahButtonActionPerformed
         new FormKendaraan(this).setVisible(true);
-    }
-    //dipanggil FormKendaraan setelah data valid : masuk ke queue, lalu dicatat ke database
-    public void terimaKendaraan(Kendaraan K){
-        this.antrian.enqueue(K);
-        this.outputDalam();
-        if(!Database.simpanKendaraan(K)){
-            this.outputPesanDatabase(Database.getPesanError());
-        }
-    }
-    private void peekKendaraan(){
-        this.outputPeekKendaraan(this.antrian.peek());
-    }
-    private void dequeueKendaraan(){
-        Kendaraan K = this.antrian.dequeue();
-        boolean tercatat = true;
+    }//GEN-LAST:event_tambahButtonActionPerformed
 
+    private void peekButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_peekButtonActionPerformed
+        outputPeekKendaraan(antrian.peek());
+    }//GEN-LAST:event_peekButtonActionPerformed
+
+    private void hapusButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hapusButtonActionPerformed
+        Kendaraan K = antrian.dequeue();
+        boolean tercatat = true;
+        
         if(K != null){
             tercatat = Database.tandaiKendaraanDihapus(K);
         }
-        this.outputDequeueKendaraan(K);
-        this.outputDalam();
+        outputDequeueKendaraan(K);
+        outputDalam();
         if(!tercatat){
-            this.outputPesanDatabase(Database.getPesanError());
+            outputPesanDatabase(Database.getPesanError());
+        }
+    }//GEN-LAST:event_hapusButtonActionPerformed
+
+    private void kembaliButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kembaliButtonActionPerformed
+        dispose();
+    }//GEN-LAST:event_kembaliButtonActionPerformed
+
+    //dipanggil FormKendaraan setelah data valid : masuk ke queue, lalu dicatat ke database
+    public void terimaKendaraan(Kendaraan K){
+        antrian.enqueue(K);
+        outputDalam();
+        if(!Database.simpanKendaraan(K)){
+            outputPesanDatabase(Database.getPesanError());
         }
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextArea areaJenis;
+    private javax.swing.JTextArea areaStatus;
+    private javax.swing.JPanel bawahPanel;
+    private javax.swing.JLabel frontLabel;
+    private javax.swing.JButton hapusButton;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel judulKartu1Label;
+    private javax.swing.JLabel judulKartu2Label;
+    private javax.swing.JLabel judulKartu3Label;
+    private javax.swing.JLabel judulKartu4Label;
+    private javax.swing.JLabel judulKartu5Label;
+    private javax.swing.JLabel judulLabel;
+    private javax.swing.JLabel jumlahLabel;
+    private javax.swing.JPanel kartu1Panel;
+    private javax.swing.JPanel kartu2Panel;
+    private javax.swing.JPanel kartu3Panel;
+    private javax.swing.JPanel kartu4Panel;
+    private javax.swing.JPanel kartu5Panel;
+    private javax.swing.JPanel kartuPanel;
+    private javax.swing.JButton kembaliButton;
+    private javax.swing.JPanel legendaPanel;
+    private javax.swing.JButton peekButton;
+    private javax.swing.JLabel rataLabel;
+    private javax.swing.JLabel rearLabel;
+    private javax.swing.JPanel rekapJenisPanel;
+    private javax.swing.JPanel rekapPanel;
+    private javax.swing.JPanel rekapStatusPanel;
+    private javax.swing.JLabel subLabel;
+    private javax.swing.JTable tabel;
+    private javax.swing.JButton tambahButton;
+    private javax.swing.JLabel terendahLabel;
+    private javax.swing.JLabel tertinggiLabel;
+    private javax.swing.JPanel tombolPanel;
+    private javax.swing.JLabel totalLabel;
+    // End of variables declaration//GEN-END:variables
 }
