@@ -74,7 +74,10 @@ public class FormPegawai extends javax.swing.JFrame {
     //INPUT
     private static void aturSpinner(javax.swing.JSpinner s, int maks){
         s.setModel(new javax.swing.SpinnerNumberModel(0, 0, maks, 1));
-        s.setEditor(new javax.swing.JSpinner.NumberEditor(s, "00"));
+        javax.swing.JSpinner.NumberEditor editor = new javax.swing.JSpinner.NumberEditor(s, "00");
+        //huruf dan angka di luar 0 - maks (misal 60 pada jam) langsung ditolak saat diketik
+        ((javax.swing.text.NumberFormatter) editor.getTextField().getFormatter()).setAllowsInvalid(false);
+        s.setEditor(editor);
     }
     private char inputJenisKelamin(){
         char jk = 'P';
@@ -169,7 +172,7 @@ public class FormPegawai extends javax.swing.JFrame {
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(0, 51, 51));
 
         jPanel1.setBackground(new java.awt.Color(31, 78, 121));

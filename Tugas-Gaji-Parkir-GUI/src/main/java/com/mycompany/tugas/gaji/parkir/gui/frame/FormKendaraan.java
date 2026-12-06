@@ -56,14 +56,7 @@ public class FormKendaraan extends javax.swing.JFrame {
         umumTanpaIdentitasRadioButton.addActionListener(e -> aturPemilik());
         umumDenganIdentitasRadioButton.addActionListener(e -> aturPemilik());
         pegawaiRadioButton.addActionListener(e -> aturPemilik());
-        jenisKendaraanField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-            @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e){ perbaruiInfoTarif(); }
-            @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e){ perbaruiInfoTarif(); }
-            @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e){ perbaruiInfoTarif(); }
-        });
+        jenisKendaraanComboBox.addActionListener(e -> perbaruiInfoTarif());
         simpanButton.addActionListener(e -> simpan());
         batalButton.addActionListener(e -> dispose());
         getRootPane().setDefaultButton(simpanButton);
@@ -89,11 +82,14 @@ public class FormKendaraan extends javax.swing.JFrame {
     //INPUT
     private static void aturSpinner(javax.swing.JSpinner s, int maks){
         s.setModel(new javax.swing.SpinnerNumberModel(0, 0, maks, 1));
-        s.setEditor(new javax.swing.JSpinner.NumberEditor(s, "00"));
+        javax.swing.JSpinner.NumberEditor editor = new javax.swing.JSpinner.NumberEditor(s, "00");
+        //huruf dan angka di luar 0 - maks (misal 60 pada jam) langsung ditolak saat diketik
+        ((javax.swing.text.NumberFormatter) editor.getTextField().getFormatter()).setAllowsInvalid(false);
+        s.setEditor(editor);
     }
     //jenis : 1 = Mobil, 2 = Truk, 3 = Motor, 0 = tidak dikenal
     private int inputJenis(){
-        return Kendaraan.bacaKodeJenis(jenisKendaraanField.getText().trim());
+        return Kendaraan.bacaKodeJenis((String) jenisKendaraanComboBox.getSelectedItem());
     }
     //pemilik : 1 = umum tanpa identitas, 2 = umum dengan identitas, 3 = pegawai
     private int inputTipePemilik(){
@@ -236,7 +232,7 @@ public class FormKendaraan extends javax.swing.JFrame {
         nipField = new javax.swing.JTextField();
         namaField = new javax.swing.JTextField();
         alamatField = new javax.swing.JTextField();
-        jenisKendaraanField = new javax.swing.JTextField();
+        jenisKendaraanComboBox = new javax.swing.JComboBox<>();
         platNomorField = new javax.swing.JTextField();
         jenisKelaminLabel = new javax.swing.JLabel();
         perempuanRadioButton = new javax.swing.JRadioButton();
@@ -324,7 +320,7 @@ public class FormKendaraan extends javax.swing.JFrame {
 
         alamatField.addActionListener(this::alamatFieldActionPerformed);
 
-        jenisKendaraanField.addActionListener(this::jenisKendaraanFieldActionPerformed);
+        jenisKendaraanComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Mobil", "Truk", "Motor" }));
 
         platNomorField.addActionListener(this::platNomorFieldActionPerformed);
 
@@ -448,7 +444,7 @@ public class FormKendaraan extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jenisKendaraanField, javax.swing.GroupLayout.DEFAULT_SIZE, 335, Short.MAX_VALUE)
+                                .addComponent(jenisKendaraanComboBox, 0, 335, Short.MAX_VALUE)
                                 .addComponent(platNomorField)
                                 .addComponent(umumTanpaIdentitasRadioButton, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(pegawaiRadioButton, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -470,7 +466,7 @@ public class FormKendaraan extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jenisKendaraanLabel)
-                    .addComponent(jenisKendaraanField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jenisKendaraanComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(platNomorLabel)
@@ -531,10 +527,6 @@ public class FormKendaraan extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void jenisKendaraanFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jenisKendaraanFieldActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jenisKendaraanFieldActionPerformed
 
     private void platNomorFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_platNomorFieldActionPerformed
         // TODO add your handling code here:
@@ -602,7 +594,7 @@ public class FormKendaraan extends javax.swing.JFrame {
     private javax.swing.JSpinner jamKeluarSpinner;
     private javax.swing.JSpinner jamMasukSpinner;
     private javax.swing.JLabel jenisKelaminLabel;
-    private javax.swing.JTextField jenisKendaraanField;
+    private javax.swing.JComboBox<String> jenisKendaraanComboBox;
     private javax.swing.JLabel jenisKendaraanLabel;
     private javax.swing.JRadioButton lakiRadioButton;
     private javax.swing.JSpinner menitKeluarSpinner;

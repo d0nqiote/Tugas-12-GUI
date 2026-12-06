@@ -39,6 +39,13 @@ public class FrameParkir extends javax.swing.JFrame {
         //Menu disembunyikan selama jendela ini terbuka, tampil lagi saat ditutup (formWindowClosed)
         induk.setVisible(false);
         setLocationRelativeTo(null);
+        //tabel dimuat ulang tiap jendela ini aktif lagi (misal setelah form tambah data ditutup)
+        addWindowListener(new java.awt.event.WindowAdapter(){
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent e){
+                outputDalam();
+            }
+        });
         outputDalam();
     }
 
@@ -184,8 +191,8 @@ public class FrameParkir extends javax.swing.JFrame {
 
         getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
 
-        tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tabel.setRowHeight(26);
         jScrollPane1.setViewportView(tabel);
 

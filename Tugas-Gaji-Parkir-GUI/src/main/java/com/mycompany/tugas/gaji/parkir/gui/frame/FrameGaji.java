@@ -39,6 +39,13 @@ public class FrameGaji extends javax.swing.JFrame {
         //Menu disembunyikan selama jendela ini terbuka, tampil lagi saat ditutup (formWindowClosed)
         induk.setVisible(false);
         setLocationRelativeTo(null);
+        //tabel dimuat ulang tiap jendela ini aktif lagi (misal setelah form tambah data ditutup)
+        addWindowListener(new java.awt.event.WindowAdapter(){
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent e){
+                outputDalam();
+            }
+        });
         outputDalam();
     }
 

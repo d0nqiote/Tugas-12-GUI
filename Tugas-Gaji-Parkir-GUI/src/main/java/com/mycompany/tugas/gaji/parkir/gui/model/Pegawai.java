@@ -70,7 +70,7 @@ public class Pegawai extends Person{
         this.idDb = idDb;
     }
 
-    //VALIDASI INPUT : NIP tidak boleh kosong dan harus satu kata
+    //VALIDASI INPUT : NIP tidak boleh kosong, harus satu kata, dan hanya angka
     public static String cekNIP(String NIP){
         String pesan = "";
 
@@ -78,6 +78,8 @@ public class Pegawai extends Person{
             pesan = "NIP tidak boleh kosong!";
         } else if(NIP.contains(" ")){
             pesan = "NIP harus satu kata (tanpa spasi)!";
+        } else if(!NIP.matches("\\d+")){
+            pesan = "NIP hanya boleh berisi angka!";
         }
         return pesan;
     }
