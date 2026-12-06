@@ -79,6 +79,16 @@ public class Database{
         return pesanError;
     }
 
+    //pesan error yang lebih mudah dipahami
+    private static String terjemahkan(SQLException e){
+        String hasil = e.getMessage();
+
+        if(hasil != null && hasil.contains("No suitable driver")){
+            hasil = "Driver MySQL belum ada di proyek. Tambahkan dependency mysql-connector-j di pom.xml, lalu Clean and Build.";
+        }
+        return hasil;
+    }
+
     //KONEKSI
     private static Connection buka(boolean denganDb) throws SQLException{
         String url = "jdbc:mysql://" + HOST + ":" + PORT + "/";
@@ -100,7 +110,7 @@ public class Database{
             st.executeUpdate(SQL_KENDARAAN);
             hasil = true;
         } catch(SQLException e){
-            pesanError = e.getMessage();
+            pesanError = terjemahkan(e);
         }
         return hasil;
     }
@@ -136,7 +146,7 @@ public class Database{
             }
             hasil = true;
         } catch(SQLException e){
-            pesanError = e.getMessage();
+            pesanError = terjemahkan(e);
         }
         return hasil;
     }
@@ -198,7 +208,7 @@ public class Database{
             }
             hasil = true;
         } catch(SQLException e){
-            pesanError = e.getMessage();
+            pesanError = terjemahkan(e);
         }
         return hasil;
     }
@@ -219,7 +229,7 @@ public class Database{
                 ps.executeUpdate();
                 hasil = true;
             } catch(SQLException e){
-                pesanError = e.getMessage();
+                pesanError = terjemahkan(e);
             }
         }
         return hasil;

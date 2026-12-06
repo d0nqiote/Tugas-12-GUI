@@ -1,3 +1,14 @@
-com\mycompany\tugas\gaji\parkir\gui\FormPegawai.class
-com\mycompany\tugas\gaji\parkir\gui\Menu.class
-com\mycompany\tugas\gaji\parkir\gui\TugasGajiParkirGUI.class
+com\mycompany\tugas\gaji\parkir\gui\database\Database.class
+com\mycompany\tugas\gaji\parkir\gui\model\QueuePegawai$Node.class
+com\mycompany\tugas\gaji\parkir\gui\frame\FormKendaraan$2.class
+com\mycompany\tugas\gaji\parkir\gui\frame\FormPegawai.class
+com\mycompany\tugas\gaji\parkir\gui\model\Kendaraan.class
+com\mycompany\tugas\gaji\parkir\gui\model\Waktu.class
+com\mycompany\tugas\gaji\parkir\gui\model\QueueKendaraan$Node.class
+com\mycompany\tugas\gaji\parkir\gui\model\QueueKendaraan.class
+com\mycompany\tugas\gaji\parkir\gui\frame\FormPegawai$1.class
+com\mycompany\tugas\gaji\parkir\gui\model\QueuePegawai.class
+com\mycompany\tugas\gaji\parkir\gui\frame\FormKendaraan.class
+com\mycompany\tugas\gaji\parkir\gui\model\Pegawai.class
+com\mycompany\tugas\gaji\parkir\gui\frame\FormKendaraan$1.class
+com\mycompany\tugas\gaji\parkir\gui\model\Person.class

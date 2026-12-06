@@ -1,133 +1,65 @@
 package com.mycompany.tugas.gaji.parkir.gui.frame;
 
-import com.mycompany.tugas.gaji.parkir.gui.database.Database;
 import com.mycompany.tugas.gaji.parkir.gui.model.*;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
 
 //JFRAME RIWAYAT : tabel pegawai yang sudah di-dequeue (terbaru ke terlama)
-public class FrameRiwayat extends JFrame {
-    //WARNA DAN FONT (sama dengan Menu dan form)
-    private static final Color BIRU = new Color(31, 78, 121);
-    private static final Color HIJAU = new Color(0, 102, 0);
-    private static final Color MERAH = new Color(153, 0, 0);
-    private static final Color ORANYE = new Color(230, 108, 0);
-    private static final Color ABU = new Color(96, 125, 139);
-    private static final Color LATAR = new Color(245, 247, 250);
-    private static final Color BARIS_FRONT = new Color(220, 242, 222);
-    private static final Color BARIS_REAR = new Color(221, 235, 250);
-    private static final Font BIASA = new Font("Segoe UI", Font.PLAIN, 13);
-    private static final Font TEBAL = new Font("Segoe UI", Font.BOLD, 13);
+//Tampilan dibuat dengan GUI Builder NetBeans (drag & drop), lihat FrameRiwayat.form
+public class FrameRiwayat extends javax.swing.JFrame {
+    //WARNA DAN FONT untuk tabel (header + renderer tidak bisa diatur di Properties, jadi diatur di aturTabel)
+    private static final java.awt.Color BIRU = new java.awt.Color(31, 78, 121);
+    private static final java.awt.Color MERAH = new java.awt.Color(153, 0, 0);
+    private static final java.awt.Color BARIS_FRONT = new java.awt.Color(220, 242, 222);
+    private static final java.awt.Color BARIS_REAR = new java.awt.Color(221, 235, 250);
+    private static final java.awt.Font TEBAL = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13);
 
+    //ATRIBUT
+    private final FrameGaji induk;
+    private final javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(Pegawai.KOLOM, 0){
+        @Override
+        public boolean isCellEditable(int baris, int kolom){
+            return false;
+        }
+    };
+
+    //CONSTRUCTOR
     public FrameRiwayat(FrameGaji induk, Pegawai[] daftar) {
-        super("Riwayat Pegawai yang Dihapus");
-        DefaultTableModel model = new DefaultTableModel(Pegawai.KOLOM, 0){
-            @Override
-            public boolean isCellEditable(int baris, int kolom){
-                return false;
-            }
-        };
-        JTable tabel = this.buatTabel(model, Pegawai.LEBAR, Pegawai.KOLOM_STATUS);
-        JButton btnTutup = this.buatTombol("Tutup", ABU, 120);
-        JPanel bawah = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));
-        JLabel lblJumlah = new JLabel("Jumlah riwayat : " + daftar.length);
+        this.induk = induk;
+        initComponents();
+        aturFrame(daftar);
+    }
 
+    //PENGATURAN AWAL (di luar Generated Code, aman dari Form Editor)
+    private void aturFrame(Pegawai[] daftar){
+        aturTabel(Pegawai.LEBAR, Pegawai.KOLOM_STATUS);
         for(int i = 0; i < daftar.length; i++){
             model.addRow(daftar[i].outputDalam(i + 1));
         }
-        lblJumlah.setFont(TEBAL);
-        btnTutup.addActionListener(e -> this.dispose());
-        bawah.setBackground(LATAR);
-        bawah.add(lblJumlah);
-        bawah.add(btnTutup);
-
-        setLayout(new BorderLayout());
-        add(this.buatHeader("Riwayat Pegawai yang Dihapus", "Urutan : terbaru ke terlama (hasil Dequeue)"), BorderLayout.NORTH);
-        add(new JScrollPane(tabel), BorderLayout.CENTER);
-        add(bawah, BorderLayout.SOUTH);
-
-        //FrameGaji dimatikan selama jendela ini terbuka
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        jumlahLabel.setText("Jumlah riwayat : " + daftar.length);
+        //FrameGaji dimatikan selama jendela ini terbuka, aktif lagi saat ditutup (formWindowClosed)
         induk.setEnabled(false);
-        addWindowListener(new WindowAdapter(){
-            @Override
-            public void windowClosed(WindowEvent e){
-                induk.setEnabled(true);
-                induk.toFront();
-            }
-        });
-        setSize(1200, 420);
         setLocationRelativeTo(induk);
     }
 
-    private JButton buatTombol(String teks, Color warna, int lebar){
-        JButton b = new JButton(teks);
-
-        b.setBackground(warna);
-        b.setForeground(Color.WHITE);
-        b.setFont(TEBAL);
-        b.setOpaque(true);
-        b.setBorderPainted(false);
-        b.setFocusPainted(false);
-        b.setPreferredSize(new Dimension(lebar, 36));
-        return b;
-    }
-    private JPanel buatHeader(String judul, String sub){
-        JPanel p = new JPanel(new GridLayout(2, 1));
-        JLabel lblJudul = new JLabel(judul);
-        JLabel lblSub = new JLabel(sub);
-
-        lblJudul.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        lblJudul.setForeground(Color.WHITE);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        lblSub.setForeground(new Color(229, 229, 229));
-        p.setBackground(BIRU);
-        p.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
-        p.add(lblJudul);
-        p.add(lblSub);
-        return p;
-    }
-    //tabel : baris pertama hijau (FRONT), baris terakhir biru (REAR), teks PERINGATAN merah
-    private JTable buatTabel(DefaultTableModel model, int[] lebar, int kolomStatus){
-        JTable t = new JTable(model);
-
-        t.setFont(BIASA);
-        t.setRowHeight(26);
-        t.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        t.getTableHeader().setFont(TEBAL);
-        t.getTableHeader().setBackground(BIRU);
-        t.getTableHeader().setForeground(Color.WHITE);
-        t.getTableHeader().setReorderingAllowed(false);
-        t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){
+    //tabel hasil drag & drop diberi model, lebar kolom, warna header, dan renderer
+    //baris pertama hijau (FRONT), baris terakhir biru (REAR), teks PERINGATAN merah
+    private void aturTabel(int[] lebar, int kolomStatus){
+        tabel.setModel(model);
+        tabel.getTableHeader().setFont(TEBAL);
+        tabel.getTableHeader().setBackground(BIRU);
+        tabel.getTableHeader().setForeground(java.awt.Color.WHITE);
+        tabel.getTableHeader().setReorderingAllowed(false);
+        tabel.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer(){
             @Override
-            public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
-                                                           boolean fokus, int baris, int kolom){
-                Component c = super.getTableCellRendererComponent(tabel, nilai, dipilih, fokus, baris, kolom);
+            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable t, Object nilai, boolean dipilih,
+                                                                    boolean fokus, int baris, int kolom){
+                java.awt.Component c = super.getTableCellRendererComponent(t, nilai, dipilih, fokus, baris, kolom);
 
                 if(!dipilih){
-                    c.setForeground(Color.BLACK);
-                    c.setBackground(Color.WHITE);
+                    c.setForeground(java.awt.Color.BLACK);
+                    c.setBackground(java.awt.Color.WHITE);
                     if(baris == 0){
                         c.setBackground(BARIS_FRONT);
-                    } else if(baris == tabel.getRowCount() - 1){
+                    } else if(baris == t.getRowCount() - 1){
                         c.setBackground(BARIS_REAR);
                     }
                     if(kolom == kolomStatus && "PERINGATAN".equals(nilai)){
@@ -138,8 +70,102 @@ public class FrameRiwayat extends JFrame {
             }
         });
         for(int i = 0; i < lebar.length; i++){
-            t.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+            tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
         }
-        return t;
     }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        headerPanel = new javax.swing.JPanel();
+        judulLabel = new javax.swing.JLabel();
+        subLabel = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabel = new javax.swing.JTable();
+        bawahPanel = new javax.swing.JPanel();
+        jumlahLabel = new javax.swing.JLabel();
+        tutupButton = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Riwayat Pegawai yang Dihapus");
+        setPreferredSize(new java.awt.Dimension(1200, 420));
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosed(java.awt.event.WindowEvent evt) {
+                formWindowClosed(evt);
+            }
+        });
+
+        headerPanel.setBackground(new java.awt.Color(31, 78, 121));
+        headerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 20, 14, 20));
+        headerPanel.setLayout(new java.awt.GridLayout(2, 1));
+
+        judulLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        judulLabel.setForeground(new java.awt.Color(255, 255, 255));
+        judulLabel.setText("Riwayat Pegawai yang Dihapus");
+        headerPanel.add(judulLabel);
+
+        subLabel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        subLabel.setForeground(new java.awt.Color(229, 229, 229));
+        subLabel.setText("Urutan : terbaru ke terlama (hasil Dequeue)");
+        headerPanel.add(subLabel);
+
+        getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        tabel.setRowHeight(26);
+        jScrollPane1.setViewportView(tabel);
+
+        getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        bawahPanel.setBackground(new java.awt.Color(245, 247, 250));
+        bawahPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 12, 10));
+
+        jumlahLabel.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        jumlahLabel.setText("Jumlah riwayat : 0");
+        bawahPanel.add(jumlahLabel);
+
+        tutupButton.setBackground(new java.awt.Color(96, 125, 139));
+        tutupButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        tutupButton.setForeground(new java.awt.Color(255, 255, 255));
+        tutupButton.setText("Tutup");
+        tutupButton.setBorderPainted(false);
+        tutupButton.setFocusPainted(false);
+        tutupButton.setOpaque(true);
+        tutupButton.setPreferredSize(new java.awt.Dimension(120, 36));
+        tutupButton.addActionListener(this::tutupButtonActionPerformed);
+        bawahPanel.add(tutupButton);
+
+        getContentPane().add(bawahPanel, java.awt.BorderLayout.SOUTH);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void formWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosed
+        induk.setEnabled(true);
+        induk.toFront();
+    }//GEN-LAST:event_formWindowClosed
+
+    private void tutupButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tutupButtonActionPerformed
+        dispose();
+    }//GEN-LAST:event_tutupButtonActionPerformed
+
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel bawahPanel;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel judulLabel;
+    private javax.swing.JLabel jumlahLabel;
+    private javax.swing.JLabel subLabel;
+    private javax.swing.JTable tabel;
+    private javax.swing.JButton tutupButton;
+    // End of variables declaration//GEN-END:variables
 }

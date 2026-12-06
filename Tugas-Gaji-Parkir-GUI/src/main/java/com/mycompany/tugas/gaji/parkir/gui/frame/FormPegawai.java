@@ -18,15 +18,17 @@ public class FormPegawai extends javax.swing.JFrame {
     /**
      * Creates new form Menu
      */
-    private FrameGaji jendelaInduk;
+    private javax.swing.JFrame jendelaInduk;
+    private QueuePegawai antrian;
 
     public FormPegawai() {
-        this(null);
+        this(null, null);
     }
 
-    //jendelaInduk diisi FrameGaji (this). Kosong = form dibuka sendiri (preview NetBeans)
-    public FormPegawai(FrameGaji jendelaInduk) {
+    //jendelaInduk dan antrian diisi FrameGaji (this, antrian). Kosong = form dibuka sendiri (preview NetBeans)
+    public FormPegawai(javax.swing.JFrame jendelaInduk, QueuePegawai antrian) {
         this.jendelaInduk = jendelaInduk;
+        this.antrian = antrian;
         initComponents();
         aturForm();
     }
@@ -60,6 +62,8 @@ public class FormPegawai extends javax.swing.JFrame {
                 public void windowClosed(java.awt.event.WindowEvent e){
                     jendelaInduk.setEnabled(true);
                     jendelaInduk.toFront();
+                    //beri tahu induk agar tabelnya dimuat ulang (induk mendengarkan windowActivated)
+                    jendelaInduk.dispatchEvent(new java.awt.event.WindowEvent(jendelaInduk, java.awt.event.WindowEvent.WINDOW_ACTIVATED));
                 }
             });
         }
@@ -114,8 +118,11 @@ public class FormPegawai extends javax.swing.JFrame {
                 inputWaktu(jamDatangSpinner, menitDatangSpinner, detikDatangSpinner),
                 inputWaktu(jamPulangSpinner, menitPulangSpinner, detikPulangSpinner));
 
-            if(jendelaInduk != null){
-                jendelaInduk.terimaPegawai(p);
+            if(antrian != null){
+                antrian.enqueue(p);
+                if(!Database.simpanPegawai(p)){
+                    javax.swing.JOptionPane.showMessageDialog(this, "Data masuk antrian, tetapi gagal dicatat ke database:\n" + Database.getPesanError(), "Database", javax.swing.JOptionPane.WARNING_MESSAGE);
+                }
             }
             dispose();
         } else {

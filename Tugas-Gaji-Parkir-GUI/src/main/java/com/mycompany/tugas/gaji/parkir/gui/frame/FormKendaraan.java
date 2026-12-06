@@ -19,15 +19,17 @@ public class FormKendaraan extends javax.swing.JFrame {
     /**
      * Creates new form Menu
      */
-    private FrameParkir jendelaInduk;
+    private javax.swing.JFrame jendelaInduk;
+    private QueueKendaraan antrian;
 
     public FormKendaraan() {
-        this(null);
+        this(null, null);
     }
 
-    //jendelaInduk diisi FrameParkir (this). Kosong = form dibuka sendiri (preview NetBeans)
-    public FormKendaraan(FrameParkir jendelaInduk) {
+    //jendelaInduk dan antrian diisi FrameParkir (this, antrian). Kosong = form dibuka sendiri (preview NetBeans)
+    public FormKendaraan(javax.swing.JFrame jendelaInduk, QueueKendaraan antrian) {
         this.jendelaInduk = jendelaInduk;
+        this.antrian = antrian;
         initComponents();
         aturForm();
     }
@@ -75,6 +77,8 @@ public class FormKendaraan extends javax.swing.JFrame {
                 public void windowClosed(java.awt.event.WindowEvent e){
                     jendelaInduk.setEnabled(true);
                     jendelaInduk.toFront();
+                    //beri tahu induk agar tabelnya dimuat ulang (induk mendengarkan windowActivated)
+                    jendelaInduk.dispatchEvent(new java.awt.event.WindowEvent(jendelaInduk, java.awt.event.WindowEvent.WINDOW_ACTIVATED));
                 }
             });
         }
@@ -195,8 +199,11 @@ public class FormKendaraan extends javax.swing.JFrame {
             K.setKendaraan(platNomorField.getText().trim().toUpperCase(), buatPemilik(tipe));
             K.setJamMasuk(inputWaktu(jamMasukSpinner, menitMasukSpinner, detikMasukSpinner));
             K.setJamKeluar(inputWaktu(jamKeluarSpinner, menitKeluarSpinner, detikKeluarSpinner));
-            if(jendelaInduk != null){
-                jendelaInduk.terimaKendaraan(K);
+            if(antrian != null){
+                antrian.enqueue(K);
+                if(!Database.simpanKendaraan(K)){
+                    javax.swing.JOptionPane.showMessageDialog(this, "Data masuk antrian, tetapi gagal dicatat ke database:\n" + Database.getPesanError(), "Database", javax.swing.JOptionPane.WARNING_MESSAGE);
+                }
             }
             dispose();
         } else {
