@@ -184,8 +184,8 @@ public class FrameParkir extends javax.swing.JFrame {
 
         getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
 
-        tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         tabel.setRowHeight(26);
         jScrollPane1.setViewportView(tabel);
 
@@ -380,7 +380,7 @@ public class FrameParkir extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowClosed
 
     private void tambahButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tambahButtonActionPerformed
-        new FormKendaraan(this).setVisible(true);
+        new FormKendaraan(this, antrian).setVisible(true);
     }//GEN-LAST:event_tambahButtonActionPerformed
 
     private void peekButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_peekButtonActionPerformed

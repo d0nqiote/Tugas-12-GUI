@@ -384,7 +384,7 @@ public class FrameGaji extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowClosed
 
     private void tambahButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tambahButtonActionPerformed
-        new FormPegawai(this).setVisible(true);
+        new FormPegawai(this, antrian).setVisible(true);
     }//GEN-LAST:event_tambahButtonActionPerformed
 
     private void peekButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_peekButtonActionPerformed

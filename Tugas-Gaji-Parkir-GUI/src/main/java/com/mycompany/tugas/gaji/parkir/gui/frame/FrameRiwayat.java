@@ -117,7 +117,6 @@ public class FrameRiwayat extends javax.swing.JFrame {
 
         getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
 
-
         tabel.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         tabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tabel.setRowHeight(26);
