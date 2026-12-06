@@ -5,9 +5,17 @@
     <artifactId>Tugas-Gaji-Parkir-GUI</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
+    <dependencies>
+        <!-- driver MySQL untuk koneksi ke database Laragon -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.1.0</version>
+        </dependency>
+    </dependencies>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>26</maven.compiler.release>
-        <exec.mainClass>com.mycompany.tugas.gaji.parkir.gui.TugasGajiParkirGUI</exec.mainClass>
+        <exec.mainClass>com.mycompany.tugas.gaji.parkir.gui.frame.Menu</exec.mainClass>
     </properties>
 </project>
