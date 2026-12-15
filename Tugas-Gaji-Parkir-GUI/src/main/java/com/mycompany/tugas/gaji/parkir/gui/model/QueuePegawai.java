@@ -65,6 +65,11 @@ public class QueuePegawai{
         this.riwayat = baru;
         this.jumlahRiwayat++;
     }
+    //dipakai saat data dimuat dari database : pegawai yang dulu sudah di-dequeue langsung masuk riwayat
+    //(panggil dari yang terlama ke terbaru, supaya yang terbaru berada di depan riwayat)
+    public void muatRiwayat(Pegawai p){
+        this.simpanRiwayat(p);
+    }
     //dequeue 3 kondisi : kosong, 1 node, lebih dari 1 node
     //hasil : pegawai yang di-dequeue, null jika queue kosong (tidak mencetak apa pun)
     public Pegawai dequeue(){

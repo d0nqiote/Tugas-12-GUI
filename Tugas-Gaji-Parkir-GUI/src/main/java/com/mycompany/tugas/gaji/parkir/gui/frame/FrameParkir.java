@@ -101,17 +101,16 @@ public class FrameParkir extends javax.swing.JFrame {
 
     //OUTPUT LUAR CLASS (pesan)
     private void outputPesanInfo(String judul, String pesan){
-        javax.swing.JOptionPane.showMessageDialog(this, pesan, judul, javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        Popup.info(this, judul, pesan);
     }
     private void outputPesanDatabase(String pesan){
-        javax.swing.JOptionPane.showMessageDialog(this, "Gagal mencatat ke database (data di antrian tetap diproses):\n" + pesan,
-            "Database", javax.swing.JOptionPane.WARNING_MESSAGE);
+        Popup.databaseGagal(this, "Data di antrian sudah diproses, tetapi perubahannya gagal disimpan ke database.", pesan);
     }
     private void outputPeekKendaraan(Kendaraan K){
         if(K == null){
             outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
         } else {
-            outputPesanInfo("Data Paling Depan (Front)", K.outputDetail());
+            Popup.detail(this, "Data Paling Depan (Front)", K.outputBaris());
         }
     }
     private void outputDequeueKendaraan(Kendaraan K){

@@ -163,7 +163,29 @@ public class Pegawai extends Person{
             Waktu.formatRupiah(this.hitungTotalGaji()),
             this.hitungStatus()};
     }
-    //detail lengkap satu pegawai (dipakai hasil pencarian NIP)
+    //detail lengkap satu pegawai dalam bentuk pasangan {label, nilai} (dipakai popup hasil pencarian NIP)
+    public String[][] outputBaris(){
+        String jk = "Perempuan";
+
+        if(this.jenisKelamin == 'L'){
+            jk = "Laki-laki";
+        }
+        return new String[][]{
+            {"NIP", this.NIP},
+            {"Nama", this.nama},
+            {"Alamat", this.alamat},
+            {"Jenis kelamin", jk},
+            {"Golongan", "" + this.gol},
+            {"Jam datang", this.jamDatang.outputDalam()},
+            {"Jam pulang", this.jamPulang.outputDalam()},
+            {"Lama kerja", this.hitungLamaKerja().outputDalam()},
+            {"Lembur", this.hitungLembur().outputDalam()},
+            {"Gaji pokok", "Rp " + Waktu.formatRupiah(this.hitungGajiPokok())},
+            {"Gaji lembur", "Rp " + Waktu.formatRupiah(this.hitungGajiLembur())},
+            {"Total gaji", "Rp " + Waktu.formatRupiah(this.hitungTotalGaji())},
+            {"Status", this.hitungStatus()}};
+    }
+    //detail lengkap satu pegawai berupa teks
     public String outputDetail(){
         return this.outputDalam() + "\n"
              + "Jam datang    : " + this.jamDatang.outputDalam() + "\n"

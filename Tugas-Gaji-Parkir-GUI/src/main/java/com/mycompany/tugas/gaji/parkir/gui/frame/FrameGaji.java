@@ -99,19 +99,19 @@ public class FrameGaji extends javax.swing.JFrame {
 
     //OUTPUT LUAR CLASS (pesan)
     private void outputPesanInfo(String judul, String pesan){
-        javax.swing.JOptionPane.showMessageDialog(this, pesan, judul, javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        Popup.info(this, judul, pesan);
     }
     private void outputPesanDatabase(String pesan){
-        javax.swing.JOptionPane.showMessageDialog(this, "Gagal mencatat ke database (data di antrian tetap diproses):\n" + pesan,
-            "Database", javax.swing.JOptionPane.WARNING_MESSAGE);
+        Popup.databaseGagal(this, "Data di antrian sudah diproses, tetapi perubahannya gagal disimpan ke database.", pesan);
     }
     private void outputPeekPegawai(Pegawai p){
         if(p == null){
             outputPesanInfo("Queue Kosong", "Queue pegawai kosong!");
         } else {
-            outputPesanInfo("Data Paling Depan (Front)", "Data terdepan : " + p.getNama()
-                + "\nNIP : " + p.getNIP()
-                + "\nTotal gaji : Rp " + Waktu.formatRupiah(p.hitungTotalGaji()));
+            Popup.detail(this, "Data Paling Depan (Front)", new String[][]{
+                {"Nama", p.getNama()},
+                {"NIP", p.getNIP()},
+                {"Total gaji", "Rp " + Waktu.formatRupiah(p.hitungTotalGaji())}});
         }
     }
     //p = null berarti queue kosong, kosong = kondisi queue setelah dequeue
@@ -131,7 +131,7 @@ public class FrameGaji extends javax.swing.JFrame {
         if(p == null){
             outputPesanInfo("Hasil Pencarian", "Pegawai dengan NIP " + NIP + " tidak ditemukan.");
         } else {
-            outputPesanInfo("Pegawai Ditemukan", p.outputDetail());
+            Popup.detail(this, "Pegawai Ditemukan", p.outputBaris());
         }
     }
 
@@ -422,17 +422,17 @@ public class FrameGaji extends javax.swing.JFrame {
 
     private void cariButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cariButtonActionPerformed
         //linear search NIP ada di QueuePegawai.cariNIP
-        String masukan = javax.swing.JOptionPane.showInputDialog(this, "Masukkan NIP yang dicari :",
-            "Cari Pegawai (Linear Search)", javax.swing.JOptionPane.QUESTION_MESSAGE);
-        
+        String masukan = Popup.tanyaTeks(this, "Cari Pegawai (Linear Search)", "Masukkan NIP yang dicari",
+            "NIP hanya berisi angka, tanpa spasi.", "Cari");
+
         if(masukan != null){
             String NIP = masukan.trim();
             String pesan = Pegawai.cekNIP(NIP);
-        
+
             if(pesan.isEmpty()){
                 outputHasilCari(antrian.cariNIP(NIP), NIP);
             } else {
-                javax.swing.JOptionPane.showMessageDialog(this, pesan, "Input tidak valid", javax.swing.JOptionPane.WARNING_MESSAGE);
+                Popup.peringatan(this, "Input tidak valid", pesan);
             }
         }
     }//GEN-LAST:event_cariButtonActionPerformed
