@@ -38,11 +38,11 @@ public class Menu extends javax.swing.JFrame {
         if(!siap){
             String penyebab = Database.getPesanError();
 
-            javax.swing.SwingUtilities.invokeLater(() -> Popup.peringatan(this, "Database",
+            javax.swing.SwingUtilities.invokeLater(() -> new FramePesan(this, "Database",
                 "Database tidak bisa dibuka, jadi data lama belum dimuat dan data baru mungkin tidak tersimpan."
                 + "\n\nPenyebab : " + penyebab
                 + "\nFile database : " + Database.getLokasiFile()
-                + "\n\nProgram tetap berjalan."));
+                + "\n\nProgram tetap berjalan.", true).setVisible(true));
         }
     }
 

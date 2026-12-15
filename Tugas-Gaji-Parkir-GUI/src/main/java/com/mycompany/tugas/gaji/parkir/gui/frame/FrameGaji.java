@@ -99,23 +99,23 @@ public class FrameGaji extends javax.swing.JFrame {
 
     //OUTPUT LUAR CLASS (pesan)
     private void outputPesanInfo(String judul, String pesan){
-        Popup.info(this, judul, pesan);
+        new FramePesan(this, judul, pesan, false).setVisible(true);
     }
-    private void outputPesanDatabase(String pesan){
-        Popup.databaseGagal(this, "Data di antrian sudah diproses, tetapi perubahannya gagal disimpan ke database.", pesan);
+    private void outputPesanDatabase(String kejadian, String penyebab){
+        new FramePesan(this, "Database", kejadian + "\n\nPenyebab : " + penyebab, true).setVisible(true);
     }
     private void outputPeekPegawai(Pegawai p){
         if(p == null){
             outputPesanInfo("Queue Kosong", "Queue pegawai kosong!");
         } else {
-            Popup.detail(this, "Data Paling Depan (Front)", new String[][]{
+            new FrameDetail(this, "Data Paling Depan (Front)", new String[][]{
                 {"Nama", p.getNama()},
                 {"NIP", p.getNIP()},
-                {"Total gaji", "Rp " + Waktu.formatRupiah(p.hitungTotalGaji())}});
+                {"Total gaji", "Rp " + Waktu.formatRupiah(p.hitungTotalGaji())}}).setVisible(true);
         }
     }
     //p = null berarti queue kosong, kosong = kondisi queue setelah dequeue
-    private void outputDequeuePegawai(Pegawai p, boolean kosong){
+    private void outputDequeuePegawai(Pegawai p, boolean kosong, String galatDb){
         if(p == null){
             outputPesanInfo("Queue Kosong", "Queue pegawai kosong!");
         } else {
@@ -124,14 +124,18 @@ public class FrameGaji extends javax.swing.JFrame {
             if(kosong){
                 pesan += "\nQueue pegawai sekarang kosong.";
             }
-            outputPesanInfo("Dequeue Berhasil", pesan);
+            if(galatDb.isEmpty()){
+                outputPesanInfo("Dequeue Berhasil", pesan);
+            } else {
+                outputPesanDatabase(pesan + "\n\nNamun perubahan ini gagal disimpan ke database.", galatDb);
+            }
         }
     }
     private void outputHasilCari(Pegawai p, String NIP){
         if(p == null){
             outputPesanInfo("Hasil Pencarian", "Pegawai dengan NIP " + NIP + " tidak ditemukan.");
         } else {
-            Popup.detail(this, "Pegawai Ditemukan", p.outputBaris());
+            new FrameDetail(this, "Pegawai Ditemukan", p.outputBaris()).setVisible(true);
         }
     }
 
@@ -400,16 +404,13 @@ public class FrameGaji extends javax.swing.JFrame {
 
     private void hapusButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hapusButtonActionPerformed
         Pegawai p = antrian.dequeue();
-        boolean tercatat = true;
+        String galatDb = "";
         
-        if(p != null){
-            tercatat = Database.tandaiPegawaiDihapus(p);
+        if(p != null && !Database.tandaiPegawaiDihapus(p)){
+            galatDb = Database.getPesanError();
         }
-        outputDequeuePegawai(p, antrian.isEmpty());
+        outputDequeuePegawai(p, antrian.isEmpty(), galatDb);
         outputDalam();
-        if(!tercatat){
-            outputPesanDatabase(Database.getPesanError());
-        }
     }//GEN-LAST:event_hapusButtonActionPerformed
 
     private void riwayatButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_riwayatButtonActionPerformed
@@ -422,31 +423,24 @@ public class FrameGaji extends javax.swing.JFrame {
 
     private void cariButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cariButtonActionPerformed
         //linear search NIP ada di QueuePegawai.cariNIP
-        String masukan = Popup.tanyaTeks(this, "Cari Pegawai (Linear Search)", "Masukkan NIP yang dicari",
-            "NIP hanya berisi angka, tanpa spasi.", "Cari");
-
-        if(masukan != null){
-            String NIP = masukan.trim();
-            String pesan = Pegawai.cekNIP(NIP);
-
-            if(pesan.isEmpty()){
-                outputHasilCari(antrian.cariNIP(NIP), NIP);
-            } else {
-                Popup.peringatan(this, "Input tidak valid", pesan);
-            }
-        }
+        new FrameCari(this).setVisible(true);
     }//GEN-LAST:event_cariButtonActionPerformed
 
     private void kembaliButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kembaliButtonActionPerformed
         dispose();
     }//GEN-LAST:event_kembaliButtonActionPerformed
 
+    //dipanggil FrameCari setelah NIP valid : cari di queue, lalu tampilkan hasilnya
+    public void prosesCari(String NIP){
+        outputHasilCari(antrian.cariNIP(NIP), NIP);
+    }
+
     //dipanggil FormPegawai setelah data valid : masuk ke queue, lalu dicatat ke database
     public void terimaPegawai(Pegawai p){
         antrian.enqueue(p);
         outputDalam();
         if(!Database.simpanPegawai(p)){
-            outputPesanDatabase(Database.getPesanError());
+            outputPesanDatabase("Data pegawai sudah masuk antrian, tetapi gagal disimpan ke database.", Database.getPesanError());
         }
     }
 

@@ -101,23 +101,29 @@ public class FrameParkir extends javax.swing.JFrame {
 
     //OUTPUT LUAR CLASS (pesan)
     private void outputPesanInfo(String judul, String pesan){
-        Popup.info(this, judul, pesan);
+        new FramePesan(this, judul, pesan, false).setVisible(true);
     }
-    private void outputPesanDatabase(String pesan){
-        Popup.databaseGagal(this, "Data di antrian sudah diproses, tetapi perubahannya gagal disimpan ke database.", pesan);
+    private void outputPesanDatabase(String kejadian, String penyebab){
+        new FramePesan(this, "Database", kejadian + "\n\nPenyebab : " + penyebab, true).setVisible(true);
     }
     private void outputPeekKendaraan(Kendaraan K){
         if(K == null){
             outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
         } else {
-            Popup.detail(this, "Data Paling Depan (Front)", K.outputBaris());
+            new FrameDetail(this, "Data Paling Depan (Front)", K.outputBaris()).setVisible(true);
         }
     }
-    private void outputDequeueKendaraan(Kendaraan K){
+    private void outputDequeueKendaraan(Kendaraan K, String galatDb){
         if(K == null){
             outputPesanInfo("Queue Kosong", "Queue kendaraan kosong!");
         } else {
-            outputPesanInfo("Dequeue Berhasil", "Data kendaraan " + K.getPlat() + " berhasil dihapus.");
+            String pesan = "Data kendaraan " + K.getPlat() + " berhasil dihapus.";
+
+            if(galatDb.isEmpty()){
+                outputPesanInfo("Dequeue Berhasil", pesan);
+            } else {
+                outputPesanDatabase(pesan + "\n\nNamun perubahan ini gagal disimpan ke database.", galatDb);
+            }
         }
     }
 
@@ -395,16 +401,13 @@ public class FrameParkir extends javax.swing.JFrame {
 
     private void hapusButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hapusButtonActionPerformed
         Kendaraan K = antrian.dequeue();
-        boolean tercatat = true;
+        String galatDb = "";
         
-        if(K != null){
-            tercatat = Database.tandaiKendaraanDihapus(K);
+        if(K != null && !Database.tandaiKendaraanDihapus(K)){
+            galatDb = Database.getPesanError();
         }
-        outputDequeueKendaraan(K);
+        outputDequeueKendaraan(K, galatDb);
         outputDalam();
-        if(!tercatat){
-            outputPesanDatabase(Database.getPesanError());
-        }
     }//GEN-LAST:event_hapusButtonActionPerformed
 
     private void kembaliButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kembaliButtonActionPerformed
@@ -416,7 +419,7 @@ public class FrameParkir extends javax.swing.JFrame {
         antrian.enqueue(K);
         outputDalam();
         if(!Database.simpanKendaraan(K)){
-            outputPesanDatabase(Database.getPesanError());
+            outputPesanDatabase("Data kendaraan sudah masuk antrian, tetapi gagal disimpan ke database.", Database.getPesanError());
         }
     }
 

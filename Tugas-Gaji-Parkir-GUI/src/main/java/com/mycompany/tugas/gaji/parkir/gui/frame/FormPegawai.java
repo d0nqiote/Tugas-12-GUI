@@ -124,12 +124,12 @@ public class FormPegawai extends javax.swing.JFrame {
             if(antrian != null){
                 antrian.enqueue(p);
                 if(!Database.simpanPegawai(p)){
-                    Popup.databaseGagal(this, "Data pegawai sudah masuk antrian, tetapi gagal disimpan ke database.", Database.getPesanError());
+                    new FramePesan(this, "Database", "Data pegawai sudah masuk antrian, tetapi gagal disimpan ke database.\n\nPenyebab : " + Database.getPesanError(), true).setVisible(true);
                 }
             }
             dispose();
         } else {
-            Popup.peringatan(this, "Input tidak valid", pesan);
+            new FramePesan(this, "Input tidak valid", pesan, true).setVisible(true);
         }
     }
 
