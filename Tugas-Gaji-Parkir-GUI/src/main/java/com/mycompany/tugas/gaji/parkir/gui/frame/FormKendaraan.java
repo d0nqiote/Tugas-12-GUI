@@ -198,12 +198,12 @@ public class FormKendaraan extends javax.swing.JFrame {
             if(antrian != null){
                 antrian.enqueue(K);
                 if(!Database.simpanKendaraan(K)){
-                    Popup.databaseGagal(this, "Data kendaraan sudah masuk antrian, tetapi gagal disimpan ke database.", Database.getPesanError());
+                    new FramePesan(this, "Database", "Data kendaraan sudah masuk antrian, tetapi gagal disimpan ke database.\n\nPenyebab : " + Database.getPesanError(), true).setVisible(true);
                 }
             }
             dispose();
         } else {
-            Popup.peringatan(this, "Input tidak valid", pesan);
+            new FramePesan(this, "Input tidak valid", pesan, true).setVisible(true);
         }
     }
 
