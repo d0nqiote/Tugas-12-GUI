@@ -181,7 +181,25 @@ public abstract class Kendaraan{
             this.teksSatuan(),
             Waktu.formatRupiah(this.hitungBiaya())};
     }
-    //detail singkat (dipakai Peek)
+    //detail satu kendaraan dalam bentuk pasangan {label, nilai} (dipakai popup Peek)
+    public String[][] outputBaris(){
+        String namaPemilik = "-";
+
+        if(this.pemilik != null){
+            namaPemilik = this.pemilik.getNama();
+        }
+        return new String[][]{
+            {"Plat", this.plat},
+            {"Jenis", this.getJenis()},
+            {"Status", this.hitungStatus()},
+            {"Pemilik", namaPemilik},
+            {"Masuk", this.jamMasuk.outputDalam()},
+            {"Keluar", this.jamKeluar.outputDalam()},
+            {"Lama parkir", this.hitungLamaParkir().outputDalam()},
+            {"Tarif", this.teksTarif() + " x " + this.teksSatuan()},
+            {"Biaya", "Rp " + Waktu.formatRupiah(this.hitungBiaya())}};
+    }
+    //detail singkat berupa teks
     public String outputDetail(){
         return "Plat   : " + this.plat + "\n"
              + "Jenis  : " + this.getJenis() + "\n"

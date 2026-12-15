@@ -30,13 +30,19 @@ public class Menu extends javax.swing.JFrame {
     private void aturMenu(){
         keluarButton.addActionListener(e -> keluar());
         setLocationRelativeTo(null);
-        outputInfo();
 
-        if(!Database.siapkan()){
-            javax.swing.SwingUtilities.invokeLater(() -> javax.swing.JOptionPane.showMessageDialog(this,
-                "Database MySQL tidak terhubung (cek Laragon sudah Start All).\n" + Database.getPesanError()
-                + "\n\nProgram tetap berjalan, tetapi data tidak dicatat ke database.",
-                "Database", javax.swing.JOptionPane.WARNING_MESSAGE));
+        //database dibuka, lalu data yang tersimpan dari pemakaian sebelumnya dimuat kembali ke queue
+        boolean siap = Database.siapkan() && Database.muatPegawai(dataPegawai) && Database.muatKendaraan(dataKendaraan);
+
+        outputInfo();
+        if(!siap){
+            String penyebab = Database.getPesanError();
+
+            javax.swing.SwingUtilities.invokeLater(() -> Popup.peringatan(this, "Database",
+                "Database tidak bisa dibuka, jadi data lama belum dimuat dan data baru mungkin tidak tersimpan."
+                + "\n\nPenyebab : " + penyebab
+                + "\nFile database : " + Database.getLokasiFile()
+                + "\n\nProgram tetap berjalan."));
         }
     }
 

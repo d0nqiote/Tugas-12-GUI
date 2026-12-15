@@ -1,1 +1,7 @@
 target/
+
+# file database SQLite (data lokal, dibuat otomatis saat program dijalankan)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

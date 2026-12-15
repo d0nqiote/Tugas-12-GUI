@@ -85,6 +85,23 @@ public class Waktu{
     public static String formatRupiah(long angka){
         return String.format(ID, "%,d", angka);
     }
+    //kebalikan outputDalam : teks hh:mm:ss (dari database) -> Waktu, teks tidak valid jadi 00:00:00
+    public static Waktu dariTeks(String teks){
+        Waktu hasil = new Waktu();
+
+        if(teks != null){
+            String[] bagian = teks.trim().split(":");
+
+            if(bagian.length == 3){
+                try{
+                    hasil = new Waktu(Integer.parseInt(bagian[0]), Integer.parseInt(bagian[1]), Integer.parseInt(bagian[2]));
+                } catch(NumberFormatException e){
+                    hasil = new Waktu();
+                }
+            }
+        }
+        return hasil;
+    }
 
     //OUTPUT (hasil berupa teks hh:mm:ss)
     public String outputDalam(){
